@@ -1,0 +1,21 @@
+{
+  "name": "sternenhimmel",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node werkzeuge/bau.mjs"
+  },
+  "dependencies": {
+    "astronomy-engine": "2.1.19",
+    "@fontsource-variable/ysabeau": "6.0.1"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "d3-celestial": "0.7.35",
+    "all-the-cities": "3.1.0",
+    "tz-lookup": "6.1.25"
+  }
+}
