@@ -1,5 +1,6 @@
 import * as A from 'astronomy-engine';
 import roh from './sterne.json';
+import { an as tonFrei, abschalten, ausgang } from './ton.js';
 
 const $ = s => document.querySelector(s), RAD = Math.PI / 180, klemme = (v, a, b) => Math.min(b, Math.max(a, v)), mix = (a, b, t) => a + (b - a) * t;
 const ruhig = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -55,7 +56,7 @@ const rgb = a => `rgb(${a.map(Math.round)})`;
 const kamm = az => { const a = az * RAD; return 2.1 + 1.5 * Math.sin(a * 3 + 1) + 1.1 * Math.sin(a * 7 + 2.4) + .55 * Math.sin(a * 17) + .28 * Math.sin(a * 41 + 1) + .12 * Math.sin(a * 97); };
 const horVek = (az, al) => [Math.cos(al * RAD) * Math.cos(az * RAD), -Math.cos(al * RAD) * Math.sin(az * RAD), Math.sin(al * RAD)];
 const proj = v => { const q = K[2][0] * v[0] + K[2][1] * v[1] + K[2][2] * v[2]; if (q < -.75) return null; const k = 2 / (1 + q) * S; return [W / 2 + (K[0][0] * v[0] + K[0][1] * v[1] + K[0][2] * v[2]) * k, H * mitte - (K[1][0] * v[0] + K[1][1] * v[1] + K[1][2] * v[2]) * k, q]; };
-const nb = document.createElement('canvas'), nx = nb.getContext('2d'); let mitte = .5, kam = [], treffer = [];
+const nb = document.createElement('canvas'), nx = nb.getContext('2d'); let klaenge = []; let mitte = .5, kam = [], treffer = [];
 const zeichne = () => {
   rechne(); const a = z.az * RAD, h = z.alt * RAD, d = new Date(z.t);
   kam = [[-Math.sin(a), -Math.cos(a), 0], [-Math.sin(h) * Math.cos(a), Math.sin(h) * Math.sin(a), Math.cos(h)], [Math.cos(h) * Math.cos(a), -Math.cos(h) * Math.sin(a), Math.sin(h)]];
@@ -84,6 +85,7 @@ const zeichne = () => {
     const g = klein ? .6 : 1.3; for (const t of treffer) if (t.art === 'stern' && t.gr < g + Math.log2(zoom) * 1.3 && nameVon(t.i) && roh.namen[t.i][0] !== '~') schreibe(nameVon(t.i), t.x + (z.wahl?.i === t.i ? 24 : 11), t.y + 5, klein ? 14 : 16, '#d3dcf6', .86);
     if (z.linien > .3) for (const [n, q] of BILDER) { const p = proj(q); if (p && p[1] > 20 && p[1] < H) schreibe(n, p[0], p[1], klein ? 13 : 16, '#8ea6e0', z.linien * .85, true); } }
   if (z.wahl) { const t = treffer.find(t => (z.wahl.i !== undefined && t.i === z.wahl.i) || (z.wahl.id && t.id === z.wahl.id) || (z.wahl.art === 'm31' && t.art === 'm31')); if (t) { c.globalAlpha = 1; c.strokeStyle = '#ffc58a'; c.lineWidth = 1.5; c.beginPath(); c.arc(t.x, t.y, t.id === 'Moon' ? Math.max(.2595 * RAD * S * 2, 11) + 8 : 17, 0, 7); c.stroke(); } }
+  for (const k of klaenge) { const t = treffer.find(t => t.i === k.i), alter = (performance.now() - k.t0) / 1700; if (t && alter < 1) { c.globalAlpha = (1 - alter) * .8; c.strokeStyle = `rgb(${TON[FARBE[k.i]]})`; c.lineWidth = 1.4; c.beginPath(); c.arc(t.x, t.y, 8 + alter * 34, 0, 7); c.stroke(); } }
   // Erde
   if (z.boden > .005) { K = kam; c.globalAlpha = 1; const sink = (1 - z.boden) * -45; for (const [f, he, fa] of [[1.7, 1.2, sicht > -8 ? '#2b4258' : '#0f2333'], [1, 0, '#0b1a22']]) { c.fillStyle = fa; c.beginPath(); let erst = true, last; for (let i = -104; i <= 104; i += .7) { const p = proj(horVek(z.az + i, kamm((z.az + i) * f + he * 60) * (he ? 1.25 : 1) + he + sink)); if (!p) continue; if (erst) { c.moveTo(-W * 4, H * 4); c.lineTo(p[0], p[1]); erst = false; } else c.lineTo(p[0], p[1]); last = p; } c.lineTo(W * 5, H * 4); c.closePath(); c.fill(); }
     if (z.boden > .9 && offen) for (let i = 0; i < 8; i++) { const p = proj(horVek(i * 45, -2.2)); if (p) { c.font = `${i % 2 ? 400 : 600} ${i % 2 ? 15 : 20}px Ysabeau, sans-serif`; c.fillStyle = i % 2 ? '#7f97a3' : '#ffc58a'; c.textAlign = 'center'; c.fillText(['N', 'NO', 'O', 'SO', 'S', 'SW', 'W', 'NW'][i], p[0], p[1]); c.textAlign = 'left'; } } }
@@ -95,6 +97,7 @@ let fahrt = null, offen = false, laeuft = false, letzte = 0;
 const zu = (ziel, dauer = 1700) => { if (ruhig) dauer = 1; const s = { ...z }; if (ziel.az !== undefined) ziel.az = s.az + ((ziel.az - s.az) % 360 + 540) % 360 - 180; fahrt = { s, ziel, t0: performance.now(), dauer }; };
 const bild = t => { const dt = Math.min(60, t - letzte); letzte = t; if (fahrt) { const k = klemme((t - fahrt.t0) / fahrt.dauer, 0, 1), e = k < .5 ? 4 * k ** 3 : 1 - (-2 * k + 2) ** 3 / 2; for (const n in fahrt.ziel) z[n] = mix(fahrt.s[n], fahrt.ziel[n], e); if (fahrt.ziel.fov && fahrt.weit) z.fov = z.fov + Math.sin(k * Math.PI) * fahrt.weit; schmutzig = true; if (k === 1) { const f = fahrt.fertig; fahrt = null; f?.(); } }
   if (laeuft) { z.t += dt * 60 * 6; schmutzig = true; zeitzeigen(); if (z.verfolge) richte(); }
+  if (klaenge.length) { klaenge = klaenge.filter(k => t - k.t0 < 1700); schmutzig = true; }
   const m = offen ? .46 : .5; if (mitte !== m) { mitte = m; schmutzig = true; } if (schmutzig) { schmutzig = false; zeichne(); } requestAnimationFrame(bild); };
 const vekVon = n => n === 'mond' ? (rechne(), koerper.Moon.v) : n === 'jupiter' ? (rechne(), koerper.Jupiter.v) : n === 'andromeda' ? M31 : [X[n], Y[n], Z[n]];
 /** Lenkt die Kamera so, dass das Ziel im freien Teil des Bildes steht. */
@@ -155,7 +158,7 @@ $('#lauf').onclick = e => { laeuft = !laeuft; e.target.setAttribute('aria-presse
 $('#linien').onclick = e => { const an = e.target.getAttribute('aria-pressed') !== 'true'; e.target.setAttribute('aria-pressed', an); zu({ linien: an ? 1 : 0 }, 400); }; $('#pult').onsubmit = e => e.preventDefault();
 
 const waehle = (x, y) => { let b = null, bd = 30; const [, oben] = [0, 0]; for (const t of treffer) { const d = Math.hypot(t.x - x, t.y - y) + (t.gr + 2) * 1.6; if (d < bd) { bd = d; b = t; } } schmutzig = true; if (!b) { z.wahl = null; $('#info').innerHTML = ''; return; } z.wahl = b; let h = '';
-  if (b.art === 'stern') { const i = b.i, n = nameVon(i), l = LJ[i]; h = `<strong>${n || 'Stern ohne Namen'}</strong><p>Sternbild ${bildVon(i)}. ${l ? l > 1000 ? `Ungefähr ${zahl(Math.round(l / 100) * 100)} Lichtjahre entfernt.` : `${zahl(l, l < 100 ? 1 : 0)} Lichtjahre entfernt, sein Licht brach um ${Math.round(new Date(z.t).getFullYear() - l)} auf.` : 'Entfernung nicht zuverlässig gemessen.'} Oberfläche rund ${zahl(Math.round(KEL[i] / 100) * 100)} Kelvin.</p>`; }
+  if (b.art === 'stern') { const i = b.i; if (klingt) spiele(i); const n = nameVon(i), l = LJ[i]; h = `<strong>${n || 'Stern ohne Namen'}</strong><p>Sternbild ${bildVon(i)}. ${l ? l > 1000 ? `Ungefähr ${zahl(Math.round(l / 100) * 100)} Lichtjahre entfernt.` : `${zahl(l, l < 100 ? 1 : 0)} Lichtjahre entfernt, sein Licht brach um ${Math.round(new Date(z.t).getFullYear() - l)} auf.` : 'Entfernung nicht zuverlässig gemessen.'} Oberfläche rund ${zahl(Math.round(KEL[i] / 100) * 100)} Kelvin.</p>`; }
   else if (b.art === 'm31') h = '<strong>Andromedagalaxie</strong><p>2,5 Millionen Lichtjahre entfernt. Hunderte Milliarden Sterne, als ein einziger blasser Fleck.</p>';
   else { const m = koerper[b.id].au * 499.0048; h = `<strong>${b.na}</strong><p>Das Licht braucht ${m < 60 ? zahl(m, 1) + ' Sekunden' : zahl(m / 60, 0) + ' Minuten'} bis zu dir.${b.id === 'Moon' ? ` ${zahl(A.Illumination('Moon', new Date(z.t)).phase_fraction * 100)} % beleuchtet.` : ''}</p>`; } $('#info').innerHTML = h; };
 const finger = new Map(); let weg = 0, spanne = 0;
@@ -165,6 +168,14 @@ cv.addEventListener('pointermove', e => { const f = finger.get(e.pointerId); if 
 const los = e => { if (finger.delete(e.pointerId)) { spanne = 0; if (weg < 8 && e.type === 'pointerup' && offen) waehle(e.clientX, e.clientY); } }; cv.addEventListener('pointerup', los); cv.addEventListener('pointercancel', los);
 cv.addEventListener('wheel', e => { if (!offen) return; e.preventDefault(); z.fov = klemme(z.fov * Math.exp(e.deltaY * .0012), 4, 110); schmutzig = true; }, { passive: false });
 cv.addEventListener('keydown', e => { const s = z.fov / 14, k = { ArrowLeft: [-s, 0], ArrowRight: [s, 0], ArrowUp: [0, s], ArrowDown: [0, -s] }[e.key]; if (k && offen) { z.az += k[0]; z.alt = klemme(z.alt + k[1], -4, 86); } else if (offen && '+-'.includes(e.key)) z.fov = klemme(z.fov * (e.key === '+' ? .85 : 1.18), 4, 110); else return; e.preventDefault(); schmutzig = true; });
+
+/* ---------- Klang: Der Himmel spielt sich selbst ----------
+   Alle paar Augenblicke klingt ein sichtbarer Stern. Heiße blaue Sterne klingen hoch, kühle rote tief, helle laut, und die Lage im Bild bestimmt links oder rechts. */
+const LEITER = [0, 3, 5, 7, 10, 12, 15, 17, 19, 22, 24, 27]; let klingt = false, uhrK = 0;
+const spiele = i => { const { ac, aus } = ausgang(), hell = klemme((4.6 - MAG[i]) / 5, .15, 1), hz = 220 * 2 ** (LEITER[klemme(Math.round((1 - FARBE[i] / 11) * 11), 0, 11)] / 12), t = ac.currentTime + .02, g = ac.createGain(), p = ac.createStereoPanner?.(), ort = treffer.find(q => q.i === i); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.2 + hell * .3, t + .012); g.gain.exponentialRampToValueAtTime(.001, t + 2.6 + hell * 1.6); for (const [f, l, d] of [[1, 1, 0], [2.001, .34, 0], [3.01, .16, 0], [1.003, .5, .004]]) { const o = ac.createOscillator(), og = ac.createGain(); o.frequency.value = hz * f; og.gain.value = l; o.connect(og).connect(g); o.start(t + d); o.stop(t + 4.4); } if (p) { p.pan.value = ort ? klemme(ort.x / W * 1.6 - .8, -.8, .8) : 0; g.connect(p).connect(aus); g.connect(hallweg()); } else g.connect(aus); klaenge.push({ i, t0: performance.now() }); schmutzig = true; };
+let hall; const hallweg = () => { if (hall) return hall; const { ac, aus } = ausgang(), l = ac.sampleRate * 3.2 | 0, b = ac.createBuffer(2, l, ac.sampleRate); for (let k = 0; k < 2; k++) { const x = b.getChannelData(k); for (let i = 0; i < l; i++) x[i] = (Math.random() * 2 - 1) * (1 - i / l) ** 3.2; } const c = ac.createConvolver(), g = ac.createGain(); c.buffer = b; g.gain.value = .5; c.connect(g).connect(aus); return hall = c; };
+const weiter = () => { clearTimeout(uhrK); if (!klingt) return; if (!document.hidden) { const l = treffer.filter(t => t.art === 'stern' && t.gr < 4.4 && t.x > 0 && t.x < W && t.y > 0 && t.y < H * .8).slice(0, 60); const s = l.length ? l[Math.random() ** 1.6 * l.length | 0] : { i: Math.random() * 60 | 0 }; spiele(s.i); if (Math.random() < .3 && l.length > 4) setTimeout(() => klingt && spiele(l[Math.random() * l.length | 0].i), 260); } uhrK = setTimeout(weiter, 650 + Math.random() * 1500); };
+const klangKnoepfe = [$('#klang'), $('#klang2')]; klangKnoepfe.forEach(k => k.onclick = async () => { klingt = !klingt; const zeig = t => klangKnoepfe.forEach(b => { b.setAttribute('aria-pressed', klingt); b.textContent = t; }); zeig(klingt ? 'Klang aus' : 'Klang an'); if (!klingt) { clearTimeout(uhrK); return abschalten(); } const frei = await tonFrei(); if (!frei) zeig('Ton blockiert, nochmal tippen'); weiter(); });
 
 /* ---------- Los ---------- */
 messen(); addEventListener('resize', () => { messen(); if (kapitel === 'oben' && !offen) Object.assign(z, auftakt()); }); 

@@ -17,7 +17,7 @@
   <section id="oben" class="auftakt">
     <div class="erde">
       <h1>Du siehst den Himmel nie, wie er ist. <br>Nur, wie er war.</h1>
-      <div><p id="lage" role="status"></p><button class="knopf" id="oeffnen">Himmel öffnen</button></div>
+      <div><p id="lage" role="status"></p><span class="paar"><button class="knopf zart" id="klang" aria-pressed="false">Klang an</button><button class="knopf" id="oeffnen">Himmel öffnen</button></span></div>
     </div>
   </section>
   <section id="reise" aria-label="Wie alt das Licht ist">
@@ -49,7 +49,7 @@
   <form id="pult" aria-label="Himmel einstellen">
     <div class="zeit"><button type="button" id="lauf" aria-pressed="false">Zeit laufen lassen</button><output id="uhr"></output><button type="button" id="jetzt">Jetzt</button></div>
     <label class="schieber"><span class="nv">Uhrzeit, von Mittag bis Mittag</span><input id="regler" type="range" min="0" max="1440" step="2"></label>
-    <div class="wahl"><div class="ortwahl"><label class="nv" for="ort">Ort suchen</label><input id="ort" type="text" role="combobox" aria-expanded="false" aria-controls="ortliste" aria-autocomplete="list" autocomplete="off" spellcheck="false" enterkeyhint="search" placeholder="Ort suchen"><ul id="ortliste" role="listbox" aria-label="Orte" hidden></ul></div><label><span class="nv">Datum</span><input id="datum" type="date"></label><button type="button" id="linien" aria-pressed="true">Sternbilder</button></div>
+    <div class="wahl"><div class="ortwahl"><label class="nv" for="ort">Ort suchen</label><input id="ort" type="text" role="combobox" aria-expanded="false" aria-controls="ortliste" aria-autocomplete="list" autocomplete="off" spellcheck="false" enterkeyhint="search" placeholder="Ort suchen"><ul id="ortliste" role="listbox" aria-label="Orte" hidden></ul></div><label><span class="nv">Datum</span><input id="datum" type="date"></label><button type="button" id="linien" aria-pressed="true">Sternbilder</button><button type="button" id="klang2" aria-pressed="false">Klang an</button></div>
   </form>
   <button id="schliessen" class="knopf">Schließen</button>
 </div>
