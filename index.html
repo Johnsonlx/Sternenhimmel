@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Altes Licht: der Himmel über dir, live berechnet</title>
+<meta name="description" content="Der echte Sternenhimmel über deinem Ort, live berechnet. Mit 8.920 Sternen, Planeten, Mond und einem Stern, dessen Licht so alt ist wie du.">
+<meta name="robots" content="noindex"><meta name="theme-color" content="#070d24">
+<link rel="icon" href="bilder/zeichen.svg" type="image/svg+xml">
+<link rel="stylesheet" href="stil.css?v=my91om1m"><script type="module" src="app.js?v=my91om1m"></script>
+</head>
+<body>
+<a class="sprung" href="#reise">Zum Inhalt springen</a>
+<canvas id="himmel" tabindex="0" role="img" aria-label="Sternenhimmel"></canvas>
+<header><a class="marke" href="#oben">Altes Licht</a><nav aria-label="Seite"><a href="#reise">Entfernungen</a><a href="#stern">Dein Stern</a><a href="#heute">Heute Nacht</a></nav></header>
+<main>
+  <section id="oben" class="auftakt">
+    <div class="erde">
+      <h1>Du siehst den Himmel nie, wie er ist. <br>Nur, wie er war.</h1>
+      <div><p id="lage" role="status"></p><button class="knopf" id="oeffnen">Himmel öffnen</button></div>
+    </div>
+  </section>
+  <section id="reise" aria-label="Wie alt das Licht ist">
+    <article data-ziel="mond"><h2 id="a-mond">1,3 Sekunden</h2><p>So lange ist das Licht vom Mond unterwegs. Gerade ist er <span id="t-mond"></span> Kilometer entfernt. Näher an der Gegenwart ist am Himmel nichts.</p></article>
+    <article data-ziel="jupiter"><h2 id="a-jupiter"></h2><p>Jupiter, der größte Planet. Wer dort jetzt winkt, den sähest du erst in dieser Zeit. Der Wert ändert sich täglich, weil Erde und Jupiter wandern.</p></article>
+    <article data-ziel="sirius"><h2>8,6 Jahre</h2><p>Sirius, der hellste Stern der Nacht. Was du heute von ihm siehst, ist <span id="t-sirius"></span> aufgebrochen.</p></article>
+    <article data-ziel="beteigeuze"><h2>Rund 500 Jahre</h2><p>Beteigeuze, die rote Schulter des Orion. Ihr Licht stammt ungefähr aus der Zeit Albrecht Dürers. Sie wird einmal explodieren. Vielleicht ist es schon passiert, und die Nachricht ist noch unterwegs.</p></article>
+    <article data-ziel="andromeda"><h2>2,5 Millionen Jahre</h2><p>Die Andromedagalaxie, ein blasser Fleck und das Fernste, was die meisten Augen ohne Hilfe sehen. Als dieses Licht losging, gab es noch keine Menschen wie uns.</p></article>
+  </section>
+  <section id="stern" data-ziel="stern">
+    <h2>Dein Stern</h2>
+    <p>Irgendwo dort oben leuchtet ein Stern, dessen Licht aufbrach, als du zur Welt kamst. Heute kommt es an.</p>
+    <div class="eingabe"><label for="jahr">Dein Geburtsjahr</label><input id="jahr" type="number" inputmode="numeric" min="1920" max="2022" value="1990"></div>
+    <div id="ergebnis" aria-live="polite"></div>
+  </section>
+  <section id="heute" class="boden">
+    <svg class="kamm" viewBox="0 0 1440 160" preserveAspectRatio="none" aria-hidden="true"><path d="M0 160V96l90-22 74 16 120-52 88 38 96-14 140-56 116 62 88-20 132 34 104-60 98 44 110-30 96 28 88-12v108z"/></svg>
+    <h2>Heute Nacht über <span id="h-ort"></span></h2>
+    <div class="nacht"><canvas id="mondbild" width="560" height="560" role="img" aria-label="Der Mond in seiner heutigen Phase"></canvas><dl id="tafel"></dl></div>
+    <h3>Planeten mit bloßem Auge</h3><div id="planeten"></div>
+    <footer>
+      <p>Positionen von Sonne, Mond und Planeten berechnet dein Browser mit <a href="https://github.com/cosinekitty/astronomy" rel="noopener">Astronomy Engine</a> (MIT). Sterne aus dem <a href="https://github.com/astronexus/HYG-Database" rel="noopener">HYG-Katalog</a> (CC BY-SA 4.0), Sternbilder und Milchstraße nach <a href="https://github.com/ofrohn/d3-celestial" rel="noopener">d3-celestial</a> (BSD 3-Clause), Mondkarte nach Aufnahmen der NASA, Orte von <a href="https://www.geonames.org" rel="noopener">GeoNames</a> (CC BY 4.0). Entfernungen weit entfernter Sterne sind mit großer Unsicherheit gemessen.</p>
+      <p>Dein Standort bleibt auf deinem Gerät. Diese Seite speichert und sendet nichts. Ein freies Projekt von <a href="https://johnsonlx.github.io/wittmaack-website/">Oliver Wittmaack</a>. <a href="https://johnsonlx.github.io/wittmaack-website/impressum">Impressum</a></p>
+    </footer>
+  </section>
+</main>
+<div id="warte" hidden>
+  <div id="info" role="status"></div>
+  <form id="pult" aria-label="Himmel einstellen">
+    <div class="zeit"><button type="button" id="lauf" aria-pressed="false">Zeit laufen lassen</button><output id="uhr"></output><button type="button" id="jetzt">Jetzt</button></div>
+    <label class="schieber"><span class="nv">Uhrzeit, von Mittag bis Mittag</span><input id="regler" type="range" min="0" max="1440" step="2"></label>
+    <div class="wahl"><div class="ortwahl"><label class="nv" for="ort">Ort suchen</label><input id="ort" type="text" role="combobox" aria-expanded="false" aria-controls="ortliste" aria-autocomplete="list" autocomplete="off" spellcheck="false" enterkeyhint="search" placeholder="Ort suchen"><ul id="ortliste" role="listbox" aria-label="Orte" hidden></ul></div><label><span class="nv">Datum</span><input id="datum" type="date"></label><button type="button" id="linien" aria-pressed="true">Sternbilder</button></div>
+  </form>
+  <button id="schliessen" class="knopf">Schließen</button>
+</div>
+</body>
+</html>
